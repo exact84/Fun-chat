@@ -4,8 +4,6 @@
   padding: 30px;
   border-radius: 10px;
 
-  font-family: Arial, sans-serif;
-
   background-color: #fff;
   box-shadow: 0 4px 12px rgb(0 0 0 / 10%);
 }
@@ -87,8 +85,11 @@
 }
 
 .error-msg {
-  height: 40px;
-  margin-top: 15px;
+  max-width: 200px;
+
+  /* height: 40px; */
+
+  /* margin-top: 15px; */
   padding: 10px;
   border-radius: 4px;
 
@@ -96,5 +97,6 @@
   color: #e74c3c;
   text-align: center;
 
+  visibility: hidden;
   background-color: #fadbd8;
 }

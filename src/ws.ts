@@ -1,5 +1,10 @@
 import { generateId } from './utils';
-import type { AuthResult, LoginRequest, ServerResponse } from './types';
+import type {
+  AuthResult,
+  LoginRequest,
+  LogoutRequest,
+  ServerResponse,
+} from './types';
 
 export const ws = new WebSocket('ws://localhost:4000');
 let isAuthPending = false;
@@ -13,7 +18,7 @@ function isServerResponse(data: unknown): data is ServerResponse {
     return false;
   if (typeof data.payload !== 'object' || data.payload === null) return false;
 
-  if (data.type === 'USER_LOGIN') {
+  if (data.type === 'USER_LOGIN' || data.type === 'USER_LOGOUT') {
     if (!('user' in data.payload)) return false;
     if (typeof data.payload.user !== 'object' || data.payload.user === null)
       return false;
@@ -82,13 +87,91 @@ export async function authenticate(
               isLogined: parsedData.payload.user.isLogined,
             });
           } else if (parsedData.type === 'ERROR') {
-            resolve({ type: 'ERROR', isLogined: undefined });
+            resolve({
+              type: 'ERROR',
+              isLogined: undefined,
+              error: parsedData.payload.error,
+            });
           }
         }
       } catch (error) {
         ws.removeEventListener('message', handler);
         isAuthPending = false;
         reject(error instanceof Error ? error : new Error('Unexpected error'));
+      }
+    };
+
+    ws.addEventListener('message', handler);
+    ws.send(JSON.stringify(request));
+  });
+}
+
+export async function logout(
+  login: string,
+  password: string,
+): Promise<AuthResult> {
+  if (ws.readyState !== WebSocket.OPEN) {
+    throw new Error('WebSocket не подключён');
+  }
+  if (isAuthPending) {
+    throw new Error('Запрос уже выполняется');
+  }
+
+  isAuthPending = true;
+  const id = generateId();
+  const request: LogoutRequest = {
+    id,
+    type: 'USER_LOGOUT',
+    payload: {
+      user: { login, password },
+    },
+  };
+
+  return new Promise((resolve, reject) => {
+    const handler = (event: MessageEvent): void => {
+      try {
+        let rawData: string;
+        if (typeof event.data === 'string') {
+          rawData = event.data;
+        } else if (event.data instanceof ArrayBuffer) {
+          rawData = new TextDecoder().decode(new Uint8Array(event.data));
+        } else {
+          throw new TypeError('Неподдерживаемый формат данных');
+        }
+
+        let parsedData: unknown;
+        try {
+          parsedData = JSON.parse(rawData);
+        } catch {
+          throw new Error('Ошибка парсинга JSON');
+        }
+
+        if (!isServerResponse(parsedData)) {
+          throw new Error('Некорректный формат ответа сервера');
+        }
+
+        if (parsedData.id === id) {
+          ws.removeEventListener('message', handler);
+          isAuthPending = false;
+          if (parsedData.type === 'USER_LOGOUT') {
+            resolve({
+              type: 'USER_LOGOUT',
+              isLogined: parsedData.payload.user.isLogined,
+            });
+          } else if (parsedData.type === 'ERROR') {
+            resolve({
+              type: 'ERROR',
+              isLogined: undefined,
+              error: parsedData.payload.error,
+            });
+          }
+        }
+      } catch (error) {
+        ws.removeEventListener('message', handler);
+        isAuthPending = false;
+        reject(
+          error instanceof Error ? error : new Error('Неизвестная ошибка'),
+        );
       }
     };
 

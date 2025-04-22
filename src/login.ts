@@ -3,6 +3,7 @@ import type { AuthResult } from './types';
 import { newElement } from './utils';
 import { authenticate } from './ws';
 import './styles/login.css';
+import { User } from './User';
 
 const ERR_MSG1 = 'Name must starts with letter and contain 4 char at least. ';
 const ERR_MSG2 =
@@ -57,6 +58,7 @@ export function createLogin(container: HTMLElement): void {
     if (result) {
       console.log(result);
       if (result.type === 'USER_LOGIN' && result.isLogined) {
+        new User(userName, userPass);
         if (routerGlobal.appRouter) routerGlobal.appRouter.navigate('/chat');
       } else {
         divError.textContent = 'Invalid login data';

@@ -22,7 +22,23 @@ export interface LoginResponse {
     };
   };
 }
-
+export interface LogoutRequest {
+  id: string;
+  type: 'USER_LOGOUT';
+  payload: {
+    user: User;
+  };
+}
+export interface LogoutResponse {
+  id: string;
+  type: 'USER_LOGOUT';
+  payload: {
+    user: {
+      login: string;
+      isLogined: boolean;
+    };
+  };
+}
 export interface ErrorResponse {
   id: string;
   type: 'ERROR';
@@ -32,9 +48,9 @@ export interface ErrorResponse {
 }
 
 export interface AuthResult {
-  type: 'USER_LOGIN' | 'ERROR';
+  type: 'USER_LOGIN' | 'USER_LOGOUT' | 'ERROR';
   isLogined?: boolean;
   error?: string;
 }
 
-export type ServerResponse = LoginResponse | ErrorResponse;
+export type ServerResponse = LoginResponse | LogoutResponse | ErrorResponse;
