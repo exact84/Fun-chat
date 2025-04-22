@@ -1,0 +1,63 @@
+.about-container {
+  max-width: 60%;
+  margin: 50px auto;
+  padding: 20px;
+  border-radius: 10px;
+
+  text-align: center;
+
+  background: #f9f9f9;
+  box-shadow: 0 4px 8px rgb(0 0 0 / 10%);
+}
+
+.about-title {
+  margin-bottom: 15px;
+  font-size: 2rem;
+  color: #333;
+}
+
+.about-text {
+  margin-bottom: 10px;
+  font-size: 1.2rem;
+  color: #444;
+}
+
+.about-version {
+  font-weight: bold;
+  color: #666;
+}
+
+.about-author {
+  font-style: italic;
+  color: #555;
+}
+
+.about-link {
+  font-size: 1.2rem;
+  color: #007bff;
+  text-decoration: none;
+}
+
+.about-link:hover {
+  color: #0056b3;
+}
+
+.back-button {
+  cursor: pointer;
+
+  margin-top: 20px;
+  padding: 10px 15px;
+  border: none;
+  border-radius: 5px;
+
+  font-size: 1rem;
+  color: #fff;
+
+  background-color: #007bff;
+
+  transition: background 0.3s;
+}
+
+.back-button:hover {
+  background-color: #0056b3;
+}

@@ -94,6 +94,9 @@ export default class Router {
     if (this.chatContainer) {
       this.chatContainer.style.display = 'none';
     }
+    if (this.aboutContainer) {
+      this.aboutContainer.style.display = 'none';
+    }
 
     // if (this.loginContainer) {
     //   this.loginContainer.style.display = 'block';
@@ -109,7 +112,9 @@ export default class Router {
     if (this.loginContainer) {
       this.loginContainer.style.display = 'none';
     }
-
+    if (this.aboutContainer) {
+      this.aboutContainer.style.display = 'none';
+    }
     // if (this.loginContainer) {
     //   this.loginContainer.style.display = 'block';
     // } else {
@@ -117,6 +122,7 @@ export default class Router {
     this.chatContainer.className = 'chat-view';
     this.root.append(this.chatContainer);
     createChat(this.chatContainer);
+    console.log('createChat');
     // }
   }
 
@@ -124,7 +130,9 @@ export default class Router {
     if (this.chatContainer) {
       this.chatContainer.style.display = 'none';
     }
-
+    if (this.loginContainer) {
+      this.loginContainer.style.display = 'none';
+    }
     // if (this.aboutContainer) {
     //   this.aboutContainer.style.display = 'block';
     // } else {

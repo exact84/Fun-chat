@@ -3,7 +3,7 @@ import type { AuthResult } from './types';
 import { newElement } from './utils';
 import { authenticate } from './ws';
 import './styles/login.css';
-import { User } from './User';
+import { User } from './user';
 
 const ERR_MSG1 = 'Name must starts with letter and contain 4 char at least. ';
 const ERR_MSG2 =

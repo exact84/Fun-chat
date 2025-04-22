@@ -1,5 +1,4 @@
 import { newElement } from './utils';
-import rsslogo from './assets/rss-logo.svg';
 import './styles/chat.css';
 
 export function createChat(container: HTMLElement): void {
@@ -55,14 +54,4 @@ export function createChat(container: HTMLElement): void {
     const message = inputMsg.value;
     console.log(message);
   });
-
-  // Footer
-  const footer = newElement('div', '', container, ['footer']);
-  newElement('span', '2025 © Exact84', footer);
-  const spanImage = newElement('span', '', footer);
-  newElement('img', '', spanImage, ['logo-img'], {
-    src: rsslogo,
-    alt: 'Rolling Scopes School',
-  });
-  newElement('span', 'GitHub', footer);
 }

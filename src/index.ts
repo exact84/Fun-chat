@@ -4,7 +4,8 @@ import Router from './router';
 import { routerGlobal } from './router';
 import { logout } from './ws';
 import type { AuthResult } from './types';
-import { User } from './User';
+import { User } from './user';
+import rsslogo from './assets/rss-logo.svg';
 
 document.addEventListener('DOMContentLoaded', initApp);
 
@@ -19,11 +20,12 @@ export default function initApp(): void {
     container,
     ['nav'],
   );
-  const toChatBtn = newElement('button', 'Chat', nav, ['nav-btn']);
+  // const toChatBtn = newElement('button', 'Chat', nav, ['nav-btn']);
   const toAboutBtn = newElement('button', 'About', nav, ['nav-btn']);
   const logOutBtn = newElement('button', 'Log out', nav, ['nav-btn']);
   const spanError = newElement('span', '', nav, ['error-msg']);
-  toChatBtn.disabled = true;
+  toAboutBtn.classList.remove('active');
+  // toChatBtn.disabled = true;
   // toAboutBtn.disabled = true;
   // logOutBtn.disabled = true;
 
@@ -31,23 +33,30 @@ export default function initApp(): void {
     'content-container',
   ]);
 
+  // Footer
+  const footer = newElement('div', '', container, ['footer']);
+  const spanAuthor = newElement('span', '', footer, ['footer-text']);
+  newElement('span', 'Trukhlyayev Alexey', spanAuthor, ['author-name']);
+  newElement('a', 'Github: exact84', spanAuthor, ['footer-link'], {
+    href: 'https://github.com/exact84',
+    target: '_blank',
+  });
+  const spanImage = newElement('span', '', footer, ['footer-logo']);
+  newElement('img', '', spanImage, ['logo-img'], {
+    src: rsslogo,
+    alt: 'Rolling Scopes School',
+  });
+  newElement('span', 'Rolling Scopes School 2025', footer, ['footer-text']);
+
   const router = new Router(contentContainer);
   routerGlobal.appRouter = router;
 
-  toChatBtn.addEventListener('click', () => {
-    toChatBtn.classList.add('active');
-    toAboutBtn.classList.remove('active');
-    router.navigate('/chat');
-  });
-
   toAboutBtn.addEventListener('click', () => {
     toAboutBtn.classList.add('active');
-    toChatBtn.classList.remove('active');
     router.navigate('/about');
   });
 
   logOutBtn.addEventListener('click', () => {
-    toChatBtn.classList.remove('active');
     toAboutBtn.classList.remove('active');
     void handleLogout();
     console.log("router.navigate('/login')");
@@ -57,8 +66,16 @@ export default function initApp(): void {
   if (globalThis.location.pathname === '/about') {
     toAboutBtn.classList.add('active');
   } else {
-    toAboutBtn.classList.add('active');
+    toAboutBtn.classList.remove('active');
   }
+
+  globalThis.addEventListener('popstate', () => {
+    if (globalThis.location.pathname === '/about') {
+      toAboutBtn.classList.add('active');
+    } else {
+      toAboutBtn.classList.remove('active');
+    }
+  });
 
   async function handleLogout(): Promise<void> {
     // spanError.style.visibility = 'hidden';
