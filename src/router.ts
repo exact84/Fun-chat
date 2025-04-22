@@ -6,6 +6,7 @@ import { newElement } from './utils';
 const ROUTES = {
   HOME: '/',
   LOGIN: '/login',
+  CHAT: '/chat',
   ABOUT: '/about',
   ERROR: '/error',
   HOME_ALIAS: '/fun-chat/',
@@ -32,6 +33,9 @@ export default class Router {
       },
       [ROUTES.LOGIN]: (): void => {
         this.renderLogin();
+      },
+      [ROUTES.CHAT]: (): void => {
+        this.renderChat();
       },
       [ROUTES.ABOUT]: (): void => {
         this.renderAbout();
@@ -79,10 +83,10 @@ export default class Router {
     if (this.chatContainer) {
       this.chatContainer.style.display = 'block';
     } else {
-      this.chatContainer = document.createElement('div');
-      this.chatContainer.className = 'chat-view';
-      this.root.append(this.chatContainer);
-      createChat(this.chatContainer);
+      this.loginContainer = document.createElement('div');
+      this.loginContainer.className = 'login-view';
+      this.root.append(this.loginContainer);
+      createLogin(this.loginContainer);
     }
   }
 
@@ -98,6 +102,21 @@ export default class Router {
     this.loginContainer.className = 'login-view';
     this.root.append(this.loginContainer);
     createLogin(this.loginContainer);
+    // }
+  }
+
+  private renderChat(): void {
+    if (this.loginContainer) {
+      this.loginContainer.style.display = 'none';
+    }
+
+    // if (this.loginContainer) {
+    //   this.loginContainer.style.display = 'block';
+    // } else {
+    this.chatContainer = document.createElement('div');
+    this.chatContainer.className = 'chat-view';
+    this.root.append(this.chatContainer);
+    createChat(this.chatContainer);
     // }
   }
 

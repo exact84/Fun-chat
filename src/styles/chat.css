@@ -1,0 +1,139 @@
+.main {
+  display: flex;
+  flex: 1;
+  gap: 10px;
+
+  height: 85vh;
+  padding: 10px 20px;
+}
+
+.user-list-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  width: 25%;
+  padding: 10px;
+  border-radius: 10px;
+
+  background-color: white;
+  box-shadow: inset 0 0 10px #ccc;
+}
+
+.user-list-panel input {
+  padding: 5px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+}
+
+.user {
+  display: flex;
+  align-items: center;
+  font-size: 14px;
+}
+
+.chat-panel {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: space-between;
+
+  padding: 10px;
+  border-radius: 10px;
+
+  background-color: white;
+  box-shadow: inset 0 0 10px #ccc;
+}
+
+.chat-header {
+  display: flex;
+  justify-content: space-between;
+
+  margin-bottom: 10px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid #ccc;
+
+  font-size: 14px;
+}
+
+.chat-window {
+  overflow-y: auto;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 10px;
+
+  padding: 10px;
+}
+
+.msg-incoming,
+.msg-outgoing {
+  max-width: 70%;
+  padding: 5px 10px;
+  border-radius: 8px;
+
+  font-size: 14px;
+
+  background-color: #f0f0f0;
+}
+
+.msg-outgoing {
+  align-self: flex-end;
+  background-color: #d2f7c8;
+}
+
+.msg-incoming span,
+.msg-outgoing span {
+  display: block;
+  margin-bottom: 3px;
+  font-size: 11px;
+  color: gray;
+}
+
+.chat-input-container {
+  display: flex;
+  gap: 10px;
+  padding: 10px 0 0;
+  border-top: 1px solid #ccc;
+}
+
+.chat-input-container input {
+  flex: 1;
+
+  padding: 8px;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+
+  font-size: 14px;
+}
+
+.chat-input-container button {
+  cursor: pointer;
+
+  padding: 8px 12px;
+  border: none;
+  border-radius: 5px;
+
+  font-size: 14px;
+
+  background-color: #ccc;
+}
+
+.footer {
+  display: flex;
+  justify-content: space-between;
+
+  padding: 10px;
+  padding: 5px 20px;
+
+  font-size: 13px;
+  text-align: center;
+
+  background-color: #eee;
+  box-shadow: 0 -1px 5px #999;
+}
+
+.logo-img {
+  width: 30px;
+  height: auto;
+}
