@@ -10,8 +10,9 @@ const ERR_MSG2 =
   'Password must include letter and digits and contain 6 char at least.';
 
 export function createLogin(container: HTMLElement): void {
+  console.log('createLogin', User.instance);
   container.classList.add('login-container');
-  const loginContainer = newElement('h1', 'Login', container, []);
+  const loginContainer = newElement('h1', '', container, []);
   newElement('label', 'UserName:', loginContainer, ['label-input'], {
     for: 'username',
   });
@@ -42,12 +43,17 @@ export function createLogin(container: HTMLElement): void {
     const userPass = inputPass.value.trim() ?? '';
     divError.textContent = '';
     if (userName.length < 4 || !/^[a-zA-Zа-яА-Я]/.test(userName)) {
+      divError.classList.add('visible');
       divError.textContent = ERR_MSG1;
     }
-    if (userPass.length < 6 || /^[a-zA-Zа-яА-Я]/.test(userPass)) {
+    const hasLetter = /[a-zA-Zа-яА-Я]/.test(userPass);
+    const hasDigit = /\d/.test(userPass);
+    if (userPass.length < 6 || !hasLetter || !hasDigit) {
+      divError.classList.add('visible');
       divError.textContent = divError.textContent + ERR_MSG2;
     }
     if (!divError.textContent) {
+      divError.classList.remove('visible');
       try {
         result = await authenticate(userName, userPass);
       } catch (error) {
@@ -56,11 +62,12 @@ export function createLogin(container: HTMLElement): void {
       }
     }
     if (result) {
-      console.log(result);
+      console.log('result:', result);
       if (result.type === 'USER_LOGIN' && result.isLogined) {
         new User(userName, userPass);
         if (routerGlobal.appRouter) routerGlobal.appRouter.navigate('/chat');
       } else {
+        divError.classList.add('visible');
         divError.textContent = 'Invalid login data';
       }
     }

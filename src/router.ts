@@ -2,6 +2,7 @@ import { createLogin } from './login';
 import { createAbout } from './about';
 import { createChat } from './chat';
 import { newElement } from './utils';
+import { User } from './user';
 
 const ROUTES = {
   HOME: '/',
@@ -66,6 +67,7 @@ export default class Router {
       path = ROUTES.HOME;
     }
 
+    this.root.replaceChildren();
     const routeHandler = this.routes[path];
 
     if (routeHandler) {
@@ -76,54 +78,41 @@ export default class Router {
   }
 
   private renderHome(): void {
-    if (this.aboutContainer) {
-      this.aboutContainer.style.display = 'none';
-    }
-
     if (this.chatContainer) {
-      this.chatContainer.style.display = 'block';
+      this.chatContainer.style.display = 'none';
     } else {
       this.loginContainer = document.createElement('div');
-      this.loginContainer.className = 'login-view';
       this.root.append(this.loginContainer);
       createLogin(this.loginContainer);
     }
   }
 
   private renderLogin(): void {
+    console.log('renderLogin', User.instance);
+    if (User.instance) {
+      routerGlobal.appRouter?.navigate('/chat');
+      return;
+    }
     if (this.chatContainer) {
       this.chatContainer.style.display = 'none';
     }
-    if (this.aboutContainer) {
-      this.aboutContainer.style.display = 'none';
-    }
-
-    // if (this.loginContainer) {
-    //   this.loginContainer.style.display = 'block';
-    // } else {
     this.loginContainer = document.createElement('div');
-    this.loginContainer.className = 'login-view';
     this.root.append(this.loginContainer);
     createLogin(this.loginContainer);
-    // }
   }
 
   private renderChat(): void {
+    console.log('renderChat', User.instance);
+    if (!User.instance) {
+      routerGlobal.appRouter?.navigate('/login');
+      return;
+    }
     if (this.loginContainer) {
       this.loginContainer.style.display = 'none';
     }
-    if (this.aboutContainer) {
-      this.aboutContainer.style.display = 'none';
-    }
-    // if (this.loginContainer) {
-    //   this.loginContainer.style.display = 'block';
-    // } else {
     this.chatContainer = document.createElement('div');
-    this.chatContainer.className = 'chat-view';
     this.root.append(this.chatContainer);
     createChat(this.chatContainer);
-    console.log('createChat');
-    // }
   }
 
   private renderAbout(): void {
@@ -133,14 +122,9 @@ export default class Router {
     if (this.loginContainer) {
       this.loginContainer.style.display = 'none';
     }
-    // if (this.aboutContainer) {
-    //   this.aboutContainer.style.display = 'block';
-    // } else {
     this.aboutContainer = document.createElement('div');
-    this.aboutContainer.className = 'about-view';
     this.root.append(this.aboutContainer);
     createAbout(this.aboutContainer);
-    // }
   }
 
   private renderErrorPage(): void {

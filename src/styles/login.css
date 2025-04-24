@@ -67,6 +67,7 @@
   cursor: pointer;
 
   width: 100%;
+  margin-bottom: 20px;
   padding: 12px;
   border: none;
   border-radius: 6px;
@@ -85,12 +86,13 @@
 }
 
 .error-msg {
-  max-width: 200px;
+  display: flex;
+  justify-content: center;
 
-  /* height: 40px; */
+  height: 45px;
 
-  /* margin-top: 15px; */
-  padding: 10px;
+  /* margin-top: 10px; */
+  padding: 5px;
   border-radius: 4px;
 
   font-size: 14px;
@@ -99,4 +101,8 @@
 
   visibility: hidden;
   background-color: #fadbd8;
+}
+
+.error-msg.visible {
+  visibility: visible;
 }
