@@ -5,9 +5,59 @@ import type {
   LogoutRequest,
   ServerResponse,
 } from './types';
+import { State } from './state';
+import { User } from './user';
+import { ErrorObserver } from './observer';
 
-export const ws = new WebSocket('ws://localhost:4000');
+export let ws = new WebSocket('ws://localhost:4000');
 let isAuthPending = false;
+
+export function ensureWebSocketOpen(): Promise<void> {
+  return new Promise((resolve, reject) => {
+    if (ws.readyState === WebSocket.OPEN) {
+      resolve();
+    } else {
+      ws.addEventListener(
+        'open',
+        () => {
+          resolve();
+        },
+        { once: true },
+      );
+      setTimeout(() => {
+        reject(new Error('WebSocket долго не открывается'));
+      }, 5000);
+    }
+  });
+}
+
+export function waitForWebSocket(): Promise<void> {
+  return new Promise((resolve) => {
+    if (ws.readyState === WebSocket.OPEN) {
+      resolve();
+    } else {
+      ws.addEventListener(
+        'open',
+        () => {
+          resolve();
+        },
+        { once: true },
+      );
+    }
+  });
+}
+
+export async function Relogin(): Promise<void> {
+  await waitForWebSocket();
+  if (User.instance)
+    try {
+      await authenticate(User.instance.userName, User.instance.userPass);
+      console.log('Автологин успешен!');
+    } catch (error) {
+      console.error('Ошибка автологина:', error);
+      // router.navigate('/login');
+    }
+}
 
 function isServerResponse(data: unknown): data is ServerResponse {
   if (typeof data !== 'object' || data === null) return false;
@@ -86,6 +136,7 @@ export async function authenticate(
               type: 'USER_LOGIN',
               isLogined: parsedData.payload.user.isLogined,
             });
+            new State(parsedData.payload.user.isLogined);
           } else if (parsedData.type === 'ERROR') {
             resolve({
               type: 'ERROR',
@@ -100,8 +151,9 @@ export async function authenticate(
         reject(error instanceof Error ? error : new Error('Unexpected error'));
       }
     };
-
     ws.addEventListener('message', handler);
+    // await ensureWebSocketOpen();
+    console.log('Перед отправкой:', request);
     ws.send(JSON.stringify(request));
   });
 }
@@ -110,6 +162,7 @@ export async function logout(
   login: string,
   password: string,
 ): Promise<AuthResult> {
+  console.log('WS state:', ws.readyState);
   if (ws.readyState !== WebSocket.OPEN) {
     throw new Error('WebSocket не подключён');
   }
@@ -129,6 +182,7 @@ export async function logout(
 
   return new Promise((resolve, reject) => {
     const handler = (event: MessageEvent): void => {
+      console.log(event.data);
       try {
         let rawData: string;
         if (typeof event.data === 'string') {
@@ -176,6 +230,8 @@ export async function logout(
     };
 
     ws.addEventListener('message', handler);
+    // await ensureWebSocketOpen();
+    console.log('Перед отправкой:', request);
     ws.send(JSON.stringify(request));
   });
 }
@@ -185,12 +241,22 @@ ws.addEventListener('open', () => {
 });
 
 ws.addEventListener('message', (event) => {
-  console.log('Received from server:', event.target);
+  console.log('onMessage:', event.data);
 });
 
-ws.addEventListener('close', () => {
-  console.log('Disconnected from server');
-});
+function reconnectWebSocket(): void {
+  ErrorObserver.getInstance().notify('Disconnected from server');
+  setTimeout(() => {
+    ws = new WebSocket('ws://localhost:4000');
+    ws.addEventListener('open', () => {
+      console.log('✅ WebSocket переподключен');
+      ErrorObserver.getInstance().notify('');
+    });
+    ws.addEventListener('close', reconnectWebSocket);
+  }, 1000);
+}
+
+ws.addEventListener('close', reconnectWebSocket);
 
 ws.addEventListener('error', (error) => {
   console.error('WebSocket error:', error);

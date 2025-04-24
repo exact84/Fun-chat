@@ -3,8 +3,24 @@ body {
   margin: 0;
   padding: 0;
   background-color: antiquewhite;
+}
 
-  /* height: 80vh; */
+.loginned-user {
+  display: flex;
+  justify-content: center;
+
+  padding-top: 10px;
+
+  font-size: 14px;
+  font-weight: 600;
+  color: rgb(160 0 0);
+}
+
+.title {
+  padding: 0 10px;
+  font-size: 48px;
+  font-weight: 900;
+  color: rgb(158 0 0);
 }
 
 .close-btn {
@@ -31,6 +47,8 @@ body {
   margin: 0 auto;
   padding: 10px;
   border-bottom: 1px solid #e0e0e0;
+
+  white-space: pre-line;
 }
 
 .nav-btn {
@@ -40,7 +58,7 @@ body {
   border: none;
   border-radius: 5px;
 
-  font-size: 14px;
+  font-size: 18px;
   font-weight: bold;
   color: white;
 
