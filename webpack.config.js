@@ -28,10 +28,6 @@ export default {
         test: /\.css$/,
         use: ['style-loader', 'css-loader'],
       },
-      // {
-      //   test: /\.svg$/i,
-      //   use: 'raw-loader',
-      // },
       {
         test: /\.(png|jpg|jpeg|gif|svg)$/i,
         use: [

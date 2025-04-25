@@ -1,5 +1,5 @@
 export class User {
-  public static instance: User;
+  public static instance: User | undefined;
   public userName = '';
   public userPass = '';
 
@@ -8,13 +8,18 @@ export class User {
     this.userName = username;
     this.userPass = password;
     User.instance = this;
+    sessionStorage.setItem('userName', username);
+    sessionStorage.setItem('userPass', password);
+  }
+  public static restoreInstance(): void {
+    const username = sessionStorage.getItem('userName');
+    const password = sessionStorage.getItem('userPass');
+    if (username && password) User.instance = new User(username, password);
   }
 
-  // public getUsername(): string {
-  //   return this.userName;
-  // }
-
-  // public getPassword(): string {
-  //   return this.userPass;
-  // }
+  public static clearInstance(): void {
+    sessionStorage.removeItem('userName');
+    sessionStorage.removeItem('userPass');
+    User.instance = undefined;
+  }
 }

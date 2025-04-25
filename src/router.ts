@@ -88,9 +88,8 @@ export default class Router {
   }
 
   private renderLogin(): void {
-    console.log('renderLogin', User.instance);
-    if (User.instance) {
-      routerGlobal.appRouter?.navigate('/chat');
+    if (User.instance && routerGlobal.appRouter) {
+      routerGlobal.appRouter.navigate('/chat');
       return;
     }
     if (this.chatContainer) {
@@ -102,9 +101,8 @@ export default class Router {
   }
 
   private renderChat(): void {
-    console.log('renderChat', User.instance);
-    if (!User.instance) {
-      routerGlobal.appRouter?.navigate('/login');
+    if (!User.instance && routerGlobal.appRouter) {
+      routerGlobal.appRouter.navigate('/login');
       return;
     }
     if (this.loginContainer) {

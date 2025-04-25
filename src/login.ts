@@ -10,7 +10,6 @@ const ERR_MSG2 =
   'Password must include letter and digits and contain 6 char at least.';
 
 export function createLogin(container: HTMLElement): void {
-  console.log('createLogin', User.instance);
   container.classList.add('login-container');
   const loginContainer = newElement('h1', '', container, []);
   newElement('label', 'UserName:', loginContainer, ['label-input'], {
@@ -62,13 +61,12 @@ export function createLogin(container: HTMLElement): void {
       }
     }
     if (result) {
-      console.log('result:', result);
       if (result.type === 'USER_LOGIN' && result.isLogined) {
         new User(userName, userPass);
         if (routerGlobal.appRouter) routerGlobal.appRouter.navigate('/chat');
       } else {
         divError.classList.add('visible');
-        divError.textContent = 'Invalid login data';
+        divError.textContent = result.error ?? 'Login error';
       }
     }
   }
