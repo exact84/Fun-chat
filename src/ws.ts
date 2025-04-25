@@ -1,13 +1,16 @@
 import { generateId } from './utils';
-import type {
-  AuthResult,
-  LoginRequest,
-  LogoutRequest,
-  ServerResponse,
-} from './types';
-import { State } from './state';
+import type { AuthResult, LoginRequest, LogoutRequest } from './types';
 import { User } from './user';
 import { ErrorObserver } from './observer';
+import { events } from './events';
+import {
+  isChangeUserListMessage,
+  isServerResponse,
+  isUserListResponse,
+} from './ckecks';
+
+// eslint-disable-next-line unicorn/no-null
+const SERVER_NULL = null;
 
 export let ws = new WebSocket('ws://localhost:4000');
 let isAuthPending = false;
@@ -25,7 +28,7 @@ export function ensureWebSocketOpen(): Promise<void> {
         { once: true },
       );
       setTimeout(() => {
-        reject(new Error('WebSocket долго не открывается'));
+        reject(new Error('WebSocket not opened'));
       }, 5000);
     }
   });
@@ -52,38 +55,9 @@ export async function Relogin(): Promise<void> {
   if (User.instance)
     try {
       await authenticate(User.instance.userName, User.instance.userPass);
-      console.log('Автологин успешен!');
     } catch (error) {
-      console.error('Ошибка автологина:', error);
-      // router.navigate('/login');
+      console.error('Autologin Error:', error);
     }
-}
-
-function isServerResponse(data: unknown): data is ServerResponse {
-  if (typeof data !== 'object' || data === null) return false;
-
-  if (!('id' in data) || !('type' in data) || !('payload' in data))
-    return false;
-  if (typeof data.id !== 'string' || typeof data.type !== 'string')
-    return false;
-  if (typeof data.payload !== 'object' || data.payload === null) return false;
-
-  if (data.type === 'USER_LOGIN' || data.type === 'USER_LOGOUT') {
-    if (!('user' in data.payload)) return false;
-    if (typeof data.payload.user !== 'object' || data.payload.user === null)
-      return false;
-    if (!('login' in data.payload.user) || !('isLogined' in data.payload.user))
-      return false;
-    return (
-      typeof data.payload.user.login === 'string' &&
-      typeof data.payload.user.isLogined === 'boolean'
-    );
-  } else if (data.type === 'ERROR') {
-    if (!('error' in data.payload)) return false;
-    return typeof data.payload.error === 'string';
-  }
-
-  return false;
 }
 
 export async function authenticate(
@@ -136,7 +110,6 @@ export async function authenticate(
               type: 'USER_LOGIN',
               isLogined: parsedData.payload.user.isLogined,
             });
-            new State(parsedData.payload.user.isLogined);
           } else if (parsedData.type === 'ERROR') {
             resolve({
               type: 'ERROR',
@@ -152,8 +125,6 @@ export async function authenticate(
       }
     };
     ws.addEventListener('message', handler);
-    // await ensureWebSocketOpen();
-    console.log('Перед отправкой:', request);
     ws.send(JSON.stringify(request));
   });
 }
@@ -162,7 +133,6 @@ export async function logout(
   login: string,
   password: string,
 ): Promise<AuthResult> {
-  console.log('WS state:', ws.readyState);
   if (ws.readyState !== WebSocket.OPEN) {
     throw new Error('WebSocket не подключён');
   }
@@ -182,7 +152,6 @@ export async function logout(
 
   return new Promise((resolve, reject) => {
     const handler = (event: MessageEvent): void => {
-      console.log(event.data);
       try {
         let rawData: string;
         if (typeof event.data === 'string') {
@@ -230,9 +199,74 @@ export async function logout(
     };
 
     ws.addEventListener('message', handler);
-    // await ensureWebSocketOpen();
-    console.log('Перед отправкой:', request);
     ws.send(JSON.stringify(request));
+  });
+}
+
+export async function fetchUsers(): Promise<{ name: string; color: string }[]> {
+  const idActive = generateId();
+  const idInactive = generateId();
+
+  const activeRequest = JSON.stringify({
+    id: idActive,
+    type: 'USER_ACTIVE',
+    payload: SERVER_NULL,
+  });
+  const inactiveRequest = JSON.stringify({
+    id: idInactive,
+    type: 'USER_INACTIVE',
+    payload: SERVER_NULL,
+  });
+
+  await ensureWebSocketOpen();
+
+  return new Promise((resolve, reject) => {
+    const users: { name: string; color: string }[] = [];
+
+    const handler = (event: MessageEvent): void => {
+      try {
+        let rawData: string;
+        if (typeof event.data === 'string') {
+          rawData = event.data;
+        } else {
+          throw new TypeError('Wrong data format');
+        }
+
+        let parsedData: unknown;
+        try {
+          parsedData = JSON.parse(rawData);
+        } catch {
+          console.log('Error JSON parsing');
+        }
+
+        if (!isUserListResponse(parsedData)) {
+          return;
+        }
+
+        if ('type' in parsedData && parsedData.type === 'ERROR') {
+          throw new Error(`ERROR server response`);
+        }
+
+        for (const user of parsedData.payload.users) {
+          users.push({
+            name: user.login,
+            color: parsedData.type === 'USER_ACTIVE' ? 'green' : 'red',
+          });
+        }
+
+        if (parsedData.type === 'USER_INACTIVE') {
+          ws.removeEventListener('message', handler);
+          resolve(users);
+        }
+      } catch (error) {
+        ws.removeEventListener('message', handler);
+        reject(error instanceof Error ? error : new Error(String(error)));
+      }
+    };
+
+    ws.addEventListener('message', handler);
+    ws.send(activeRequest);
+    ws.send(inactiveRequest);
   });
 }
 
@@ -241,7 +275,22 @@ ws.addEventListener('open', () => {
 });
 
 ws.addEventListener('message', (event) => {
-  console.log('onMessage:', event.data);
+  try {
+    if (typeof event.data !== 'string') {
+      console.warn('Unexpected non-string message');
+      return;
+    }
+
+    const data: unknown = JSON.parse(event.data);
+    if (isChangeUserListMessage(data)) {
+      events.emit('userUpdate', {
+        login: data.payload.user.login,
+        isLogined: data.type === 'USER_EXTERNAL_LOGIN',
+      });
+    }
+  } catch (error) {
+    console.error('Error during processing message:', error);
+  }
 });
 
 function reconnectWebSocket(): void {

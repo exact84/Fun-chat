@@ -1,4 +1,3 @@
-// Интерфейсы для запросов и ответов
 export interface User {
   login: string;
   password: string;
@@ -21,6 +20,12 @@ export interface LoginResponse {
       isLogined: boolean;
     };
   };
+}
+
+export interface AuthResult {
+  type: 'USER_LOGIN' | 'USER_LOGOUT' | 'ERROR';
+  isLogined?: boolean;
+  error?: string;
 }
 export interface LogoutRequest {
   id: string;
@@ -45,12 +50,6 @@ export interface ErrorResponse {
   payload: {
     error: string;
   };
-}
-
-export interface AuthResult {
-  type: 'USER_LOGIN' | 'USER_LOGOUT' | 'ERROR';
-  isLogined?: boolean;
-  error?: string;
 }
 
 export type ServerResponse = LoginResponse | LogoutResponse | ErrorResponse;

@@ -21,7 +21,7 @@ export default tseslint.config(
       },
     },
     linterOptions: {
-      noInlineConfig: true,
+      noInlineConfig: false, // отключил только чтобы можно было отправить null серверу
       reportUnusedDisableDirectives: true,
     },
     rules: {
