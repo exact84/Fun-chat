@@ -78,6 +78,10 @@ export default class Router {
   }
 
   private renderHome(): void {
+    if (User.instance && routerGlobal.appRouter) {
+      routerGlobal.appRouter.navigate('/chat');
+      return;
+    }
     if (this.chatContainer) {
       this.chatContainer.style.display = 'none';
     } else {
@@ -132,7 +136,9 @@ export default class Router {
     newElement('h2', 'Page Not Found', this.root);
     newElement('p', 'The page you are looking for does not exist.', this.root);
 
-    const backButton = newElement('button', 'Back to Home', this.root);
+    const backButton = newElement('button', 'Back to Home', this.root, [
+      'back-button',
+    ]);
     backButton.addEventListener('click', () => {
       this.navigate(ROUTES.HOME);
     });
