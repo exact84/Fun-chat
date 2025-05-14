@@ -7,12 +7,13 @@ import {
   isChangeUserListMessage,
   isServerResponse,
   isUserListResponse,
-} from './ckecks';
+} from './checks';
 
 // eslint-disable-next-line unicorn/no-null
 const SERVER_NULL = null;
+const WS_URL = 'ws://localhost:4000';
 
-export let ws = new WebSocket('ws://localhost:4000');
+export let ws = new WebSocket(WS_URL);
 let isAuthPending = false;
 
 export function ensureWebSocketOpen(): Promise<void> {
@@ -99,7 +100,7 @@ export async function authenticate(
         }
 
         if (!isServerResponse(parsedData)) {
-          throw new Error('Некорректный формат ответа сервера');
+          throw new Error('Wrong server answer');
         }
 
         if (parsedData.id === id) {
@@ -296,7 +297,7 @@ ws.addEventListener('message', (event) => {
 function reconnectWebSocket(): void {
   ErrorObserver.getInstance().notify('Disconnected from server');
   setTimeout(() => {
-    ws = new WebSocket('ws://localhost:4000');
+    ws = new WebSocket(WS_URL);
     ws.addEventListener('open', () => {
       console.log('✅ WebSocket переподключен');
       ErrorObserver.getInstance().notify('');

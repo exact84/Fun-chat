@@ -2,13 +2,13 @@ export function newElement<K extends keyof HTMLElementTagNameMap>(
   tag: K,
   text: string,
   parent: HTMLElement | undefined = undefined,
-  classes: string[] = [],
+  classList: string[] = [],
   attributes: Record<string, string> = {},
 ): HTMLElementTagNameMap[K] {
   const element = document.createElement(tag);
-  element.textContent = text;
-  if (classes.length > 0) {
-    element.classList.add(...classes);
+  if (text) element.textContent = text;
+  if (classList.length > 0) {
+    element.classList.add(...classList);
   }
 
   for (const [key, value] of Object.entries(attributes)) {
@@ -27,5 +27,6 @@ export function newElement<K extends keyof HTMLElementTagNameMap>(
 }
 
 export function generateId(): string {
+  // toString(36) uses base-36 encoding for Id
   return Math.random().toString(36).slice(2) + Date.now().toString(36);
 }
